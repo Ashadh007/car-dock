@@ -218,8 +218,13 @@ shared Spotify / YouTube / YouTube Music link. Both go to the exact same Shortcu
 
 #### iPhone (Apple Shortcuts)
 
-This shortcut avoids the empty-body issue some versions of iOS have with `ntfy.sh` by expanding
-the link and sending it as plain text.
+**[Get the Shortcut](https://www.icloud.com/shortcuts/74af052a851746d0829dc9822ba633a0)** — the
+exact one below, ready to add. Tap the link on your iPhone, add it, then open it in the
+Shortcuts app and replace `YOUR-TOPIC-NAME` in its one URL field with your real topic from
+step 2 above. That one edit is the only thing it needs.
+
+Building it by hand instead is exactly these steps, and avoids the empty-body issue some
+versions of iOS have with `ntfy.sh` by expanding the link and sending it as plain text:
 
 1. Open the **Shortcuts** app and tap **`+`** to create a new shortcut. Rename it
    **`Send to Car`**.
