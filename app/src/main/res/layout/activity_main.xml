@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Sized for the bottom ~30% of a portrait tablet (~384dp on the Lenovo TB-X6C6X). -->
+<!-- Sized for the bottom ~30% of a shorter pane (the dock's own test device measured ~384dp here). -->
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"

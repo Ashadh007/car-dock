@@ -5,8 +5,10 @@ beside Google Maps, puts the clock, weather and whatever is playing on one glanc
 lets a phone — your own or a passenger's — push a destination or a song to it over the internet
 with a single tap, no cable and no companion app running on the phone.
 
-Built for a 3 GB Lenovo TB-X6C6X in landscape, but nothing about it is tablet-specific beyond the
-two layouts described below.
+Nothing about it is tied to a particular device — it only needs Android 8.0 (API 26) or
+newer, and enough screen to show a split-screen pane. It was built and tested on a 3 GB Android
+tablet in landscape, which is where the exact numbers quoted below come from, but the logic that
+picks between the two layouts is driven by the pane's own measured height, not a device model.
 
 This is a personal, non-commercial project: one car, one tablet, one Spotify account. It is
 shared as-is, in case the design or the hard-won Android details are useful to someone else
@@ -65,6 +67,19 @@ to resolve either into a Spotify search, and that was checked rather than assume
 - A free [ntfy.sh](https://ntfy.sh) topic — just a name, no account needed on the tablet.
 - To play YouTube links: a free Spotify Developer Dashboard app (client id + secret).
 
+## Download
+
+The easiest way to get the app: grab the APK from the latest
+**[GitHub Release](https://github.com/Ashadh007/car-dock/releases/latest)** and install it
+directly — no build tools needed.
+
+The release APK is a **debug build** (signed with the standard Android debug certificate), the
+same one this project has been tested with throughout — not a Play Store release. Install it
+with `adb install app-debug.apk`, or copy it to the tablet and open it with a file manager; either
+way, Android will ask you to allow installing from that source once.
+
+If you'd rather build it yourself, see below.
+
 ## Setup
 
 ### 1. Build and install
@@ -107,14 +122,39 @@ password: anyone who knows the exact topic name can post to it.
    The dot turns green and the status reads `Connected`.
 3. If you want YouTube links to play, also enter your Spotify **Client ID** and **Client
    secret** here — see [below](#spotify-app-credentials-for-youtube-links).
-4. Put Spotify in the background, open Google Maps, and split-screen Car Dock beside it
-   (landscape) or underneath it (portrait). Drag the divider to taste — the layout follows.
+4. Put Spotify in the background, open Google Maps, and put Car Dock into split screen beside
+   it — see [Setting up split screen](#setting-up-split-screen) below if you haven't done this
+   before. Drag the divider to taste; the layout switches automatically once the pane is tall
+   enough.
 5. The first time a link actually launches Spotify, Android may need one extra permission
    granted so the dock can reclaim its pane afterwards — the dock's **Allow return** button in
    settings opens the exact toggle (**Settings → Apps → Car Dock → Display over other apps**).
    Everything else works without it; only the automatic "return to dock" step needs it.
 
-### 4. Set up your phone to send links
+### 4. Set up split screen
+
+The exact gesture varies a little by Android version and manufacturer, but the common path is:
+
+1. Open **Google Maps** and start navigating, or just leave it open.
+2. Open the **recent apps / overview** screen (the square button, or a swipe-up-and-hold
+   gesture, depending on your device's navigation style).
+3. Find **Car Dock** in the list of recent apps. Tap its app icon at the top of its card (not
+   the card itself) and choose **Split screen** (sometimes labelled **Split top** / **Split
+   screen** / shown as a small icon of two rectangles).
+4. Maps should now be the other app on screen. If it isn't, tap it from the overview screen that
+   appears next to pick it as the second app.
+5. Drag the thick divider between the two apps to resize either pane. Car Dock switches between
+   its two layouts automatically once its own pane crosses roughly 600dp tall — there's nothing
+   to configure for that.
+6. If your tablet or launcher offers a way to save this split (some do, as a shortcut or a
+   "freeform" preset), save it so you don't have to redo it after a reboot. If it doesn't, you'll
+   repeat steps 2–4 each time, which takes a few seconds.
+
+Some manufacturers hide split screen behind a settings toggle (look for **Multi window** or
+**Split screen** under display or multitasking settings) if the recent-apps gesture above doesn't
+offer it at all.
+
+### 5. Set up your phone to send links
 
 The dock listens on one ntfy.sh topic for two kinds of message: a shared Google Maps link, and a
 shared Spotify / YouTube / YouTube Music link. Both go to the exact same Shortcut.
@@ -184,7 +224,7 @@ equivalent to Apple Shortcuts:
 1. Install **ntfy** from the Play Store or F-Droid and subscribe to your topic.
 2. Share → Copy Link in Maps or Spotify, open `ntfy`, paste and send as a message in your topic.
 
-### 5. Spotify app credentials (for YouTube links)
+### 6. Spotify app credentials (for YouTube links)
 
 Only needed if you want a shared YouTube or YouTube Music link to play. Spotify links work
 without this step.

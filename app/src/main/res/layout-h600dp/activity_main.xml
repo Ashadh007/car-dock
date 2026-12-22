@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Hero layout for a tall dock pane (>= 600dp high): the landscape split-screen
-  column on the Lenovo TB-X6C6X is 432 x 760dp. Same view ids as the portrait
+  column on the test tablet this was built against measured 432 x 760dp. Same view ids as the portrait
   strip in res/layout/, so MainActivity and ViewBinding are untouched.
 -->
 <androidx.constraintlayout.widget.ConstraintLayout
