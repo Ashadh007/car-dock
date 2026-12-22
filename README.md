@@ -1,22 +1,45 @@
 # Car Dock
 
-I've got an old Android tablet bolted to the dash, running Google Maps in split screen whenever
-I'm driving. That part works great — except Maps takes the whole screen, so the other half just
-sat there blank. No clock, no idea what was playing, nothing. Spotify runs through Spotify
-Connect from my phone, so the only way to see or change a song was to pick up the phone — not
-great when you're meant to be driving — and the only way to send Maps a destination was to type
-it into the tablet by hand, standing still in a parking lot, because reaching the tablet from the
-driver's seat mid-drive isn't really an option.
+My car is old enough that it has no Bluetooth and no modern entertainment system of any kind —
+just a plain AUX jack. So I did the obvious thing: wedged a spare Android tablet into the dash and
+played music straight off it over AUX.
 
-Car Dock is what I built to fix both of those. It sits in the other half of the screen, next to
-Maps, and shows the clock, the weather, and whatever's playing — with real transport controls,
-not just a "now playing" readout. And it listens for one thing from my phone: share a place or a
-song to it, and it just happens on the tablet, in a second or two, no typing on the dash.
+Two problems showed up fast. First, friends in the back seat wanted a say in what played, and the
+only way to give them one was to hand over my actual phone and hope they knew what to do with
+Spotify Connect — which I didn't want to do with everyone. Second, the day I needed to get
+somewhere I didn't know, the best I had was a friend in the passenger seat reading directions off
+their own phone, because looking up and typing a destination into the tablet myself, while
+driving, obviously wasn't happening.
+
+The fix seemed obvious: most tablets support split screen, so put Google Maps and Spotify side by
+side. Maps was never going anywhere — I'm not about to write a better map, and didn't need to.
+Spotify Connect from my phone covered song control, handed to whoever was in the back seat when I
+wanted to. That solved both problems, in theory.
+
+In practice, the tablet is a 3 GB one, and running *both* Google Maps and the full Spotify app
+side by side made it lag badly — Spotify is a heavy app for what I actually needed out of it,
+which was really just "tell me what's playing and let me control it." And typing a destination
+into Maps on that same laggy split screen was worse than doing nothing: slow, distracting, and
+exactly the kind of thing you shouldn't be doing while driving in the first place.
+
+So the idea became: replace Spotify's own window with something much lighter that only talks to
+its media session, and find a way to get a destination onto the tablet that needs **no typing on
+the tablet at all**. That second part is what the ntfy bridge is for — share a place from any
+phone, and it's navigating on the tablet a second or two later, nobody touching the dash.
+
+Once that existed, sharing a *song* link the same way was a natural next step — solving the
+original "I don't want to hand you my phone" problem properly, instead of working around it with
+Spotify Connect. And since the people in the back seat didn't all use Spotify, support for
+sharing links from the music services they actually had followed from there.
+
+Car Dock is that whole chain: a lightweight stand-in for Spotify's own window, split-screened
+next to Maps, driven entirely by links shared from any phone over one private channel — nobody
+needs to touch the tablet, and nobody needs your phone to pick the next song.
 
 It only needs Android 8.0 (API 26) or newer and a screen wide enough for split-screen — nothing
-about it is tied to the tablet I happened to build it on. It's a personal, one-car, one-Spotify-
-account project, and I'm sharing it as-is in case any of this — the design, or the more painful
-Android details documented below — is useful to someone wiring up the same kind of dock.
+about it is tied to the tablet I happened to build it on. It's a personal, one-car project, and
+I'm sharing it as-is in case any of this — the design, or the more painful Android details
+documented below — is useful to someone wiring up the same kind of dock.
 
 ## What it does
 
