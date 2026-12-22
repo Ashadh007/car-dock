@@ -1,39 +1,43 @@
 # Car Dock
 
-A lightweight, native Android dashboard for a tablet mounted in a car. It lives in split screen
-beside Google Maps, puts the clock, weather and whatever is playing on one glanceable panel, and
-lets a phone — your own or a passenger's — push a destination or a song to it over the internet
-with a single tap, no cable and no companion app running on the phone.
+I've got an old Android tablet bolted to the dash, running Google Maps in split screen whenever
+I'm driving. That part works great — except Maps takes the whole screen, so the other half just
+sat there blank. No clock, no idea what was playing, nothing. Spotify runs through Spotify
+Connect from my phone, so the only way to see or change a song was to pick up the phone — not
+great when you're meant to be driving — and the only way to send Maps a destination was to type
+it into the tablet by hand, standing still in a parking lot, because reaching the tablet from the
+driver's seat mid-drive isn't really an option.
 
-Nothing about it is tied to a particular device — it only needs Android 8.0 (API 26) or
-newer, and enough screen to show a split-screen pane. It was built and tested on a 3 GB Android
-tablet in landscape, which is where the exact numbers quoted below come from, but the logic that
-picks between the two layouts is driven by the pane's own measured height, not a device model.
+Car Dock is what I built to fix both of those. It sits in the other half of the screen, next to
+Maps, and shows the clock, the weather, and whatever's playing — with real transport controls,
+not just a "now playing" readout. And it listens for one thing from my phone: share a place or a
+song to it, and it just happens on the tablet, in a second or two, no typing on the dash.
 
-This is a personal, non-commercial project: one car, one tablet, one Spotify account. It is
-shared as-is, in case the design or the hard-won Android details are useful to someone else
-wiring up the same kind of dock.
+It only needs Android 8.0 (API 26) or newer and a screen wide enough for split-screen — nothing
+about it is tied to the tablet I happened to build it on. It's a personal, one-car, one-Spotify-
+account project, and I'm sharing it as-is in case any of this — the design, or the more painful
+Android details documented below — is useful to someone wiring up the same kind of dock.
 
 ## What it does
 
-- **Media control** for whatever is playing in Spotify, via the platform `MediaSessionManager` —
-  no Spotify SDK, no API keys, no extra login. Scrub bar, "up next", shuffle, and the full play
-  queue in a panel that slides up inside the dock's own pane.
-- **Time, date and conditions** on one line above the cover art, in the tall layout: a
-  self-ticking clock and date, and a day/night-aware weather icon from a free, keyless source.
-- **Send a destination from your phone**: share any Google Maps link to a Shortcut (iPhone) or
-  equivalent (Android), and Google Maps on the tablet starts turn-by-turn navigation within a
-  second or two — no tapping around on the tablet itself.
-- **Send a song from your phone**: share a Spotify link, or a YouTube / YouTube Music link, to
-  the same Shortcut, and it starts playing in Spotify on the tablet. A YouTube link is resolved
-  to a song title and searched for in Spotify — see [Supported music services](#supported-music-services)
-  below for what that needs.
-- **Spotify wake from the dock itself**: tap play with nothing running and the dock asks
-  Spotify to start, over a plain media-button broadcast, with no window ever appearing over Maps.
+- **Shows whatever's playing in Spotify**, with real controls — play/pause, skip, scrub, shuffle,
+  and the full queue in a panel that slides up — all read straight from the platform's media
+  session. No Spotify SDK, no API keys, no extra login.
+- **Shows the time, date and weather** on one line above the cover art: a self-ticking clock, and
+  a day/night-aware weather icon from a free, keyless source.
+- **Takes a destination from your phone.** Share any Google Maps link from a Shortcut (iPhone) or
+  the Android equivalent, and Maps on the tablet starts turn-by-turn navigation within a
+  second or two — nothing to type on the tablet itself.
+- **Takes a song from your phone, too.** Share a Spotify link, or a YouTube / YouTube Music link,
+  to the same Shortcut, and it starts playing in Spotify on the tablet. A YouTube link gets
+  resolved to a song title and searched for in Spotify — see
+  [Supported music services](#supported-music-services) below for what that needs.
+- **Can wake Spotify itself.** Tap play with nothing running, and the dock nudges Spotify awake
+  with a plain media-button broadcast — no window ever pops up over Maps to do it.
 
-All of this over one private channel: a single [ntfy.sh](https://ntfy.sh) topic the dock
-subscribes to, which costs nothing, needs no account on the tablet, and never touches your Google
-or Spotify credentials.
+All of this rides over one private channel: a single [ntfy.sh](https://ntfy.sh) topic the dock
+subscribes to. It costs nothing, needs no account on the tablet, and never touches your Google or
+Spotify login.
 
 ## Supported music services
 
@@ -51,7 +55,7 @@ app from the background was found to dismiss the tablet's split screen entirely 
 
 Step 3 needs your own free Spotify Developer Dashboard app — a client id and secret, not a login,
 not Premium. Without it, Spotify links still work exactly as above; only YouTube links need this.
-See [Spotify app credentials](#spotify-app-credentials-for-youtube-links) for the five-minute
+See [Spotify app credentials](#6-spotify-app-credentials-for-youtube-links) for the five-minute
 setup.
 
 Apple Music and Amazon Music links are recognised and declined by name — there is no keyless way
@@ -121,9 +125,9 @@ password: anyone who knows the exact topic name can post to it.
 2. Tap the gear icon → enter your ntfy.sh **topic name** (just the name, not the full URL).
    The dot turns green and the status reads `Connected`.
 3. If you want YouTube links to play, also enter your Spotify **Client ID** and **Client
-   secret** here — see [below](#spotify-app-credentials-for-youtube-links).
+   secret** here — see [below](#6-spotify-app-credentials-for-youtube-links).
 4. Put Spotify in the background, open Google Maps, and put Car Dock into split screen beside
-   it — see [Setting up split screen](#setting-up-split-screen) below if you haven't done this
+   it — see [Setting up split screen](#4-set-up-split-screen) below if you haven't done this
    before. Drag the divider to taste; the layout switches automatically once the pane is tall
    enough.
 5. The first time a link actually launches Spotify, Android may need one extra permission
@@ -433,5 +437,4 @@ blank or `triggered` messages are ignored.
 
 ## License
 
-No license has been chosen yet for this repository. Until one is added, all rights are reserved;
-treat the code as shared for reference rather than for reuse.
+No license yet — haven't decided on one. Until I do, treat this as "look, don't reuse".
