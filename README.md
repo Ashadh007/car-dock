@@ -41,6 +41,36 @@ about it is tied to the tablet I happened to build it on. It's a personal, one-c
 I'm sharing it as-is in case any of this — the design, or the more painful Android details
 documented below — is useful to someone wiring up the same kind of dock.
 
+## Screenshots
+
+<table>
+<tr>
+<td width="50%">
+
+**What used to be blank space next to Maps**
+
+Everything that used to mean picking up my phone — what's playing, is it paused, skip, scrub —
+now lives in that second pane. This is the part that replaced Spotify's own heavy window.
+
+<img src="screenshots/now-playing.png" width="100%" alt="Car Dock's now-playing pane: clock, date, weather, album art, track info and transport controls">
+
+</td>
+<td width="50%">
+
+**The queue that used to mean handing over my phone**
+
+This is what solved the original back-seat problem — without anyone needing Spotify Connect, or
+my phone, at all.
+
+<img src="screenshots/queue.png" width="100%" alt="Car Dock's full play queue panel">
+
+</td>
+</tr>
+</table>
+
+(Both cropped to just the dock's own pane — the other half of the split screen is Google Maps,
+showing wherever I actually was when these were taken.)
+
 ## What it does
 
 - **Shows whatever's playing in Spotify**, with real controls — play/pause, skip, scrub, shuffle,
