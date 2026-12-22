@@ -94,26 +94,21 @@ Spotify login.
 
 ## Supported music services
 
-**The tablet only needs the Spotify app installed.** Car Dock drives Spotify directly through its
-media session and, when it has to start something, through a plain `ACTION_VIEW` intent — no
-other music app is required on the tablet, and no music app's own automation or SDK is used.
+**The tablet only needs the Spotify app installed.** Car Dock talks to Spotify directly — no
+other music app needs to be on the tablet, and nothing beyond Spotify itself needs to be signed
+in.
 
-A **YouTube** or **YouTube Music** link is not opened in the YouTube Music app. Launching that
-app from the background was found to dismiss the tablet's split screen entirely (see
-[Why YouTube links are searched for, not opened](#why-youtube-links-are-searched-for-not-opened)), so instead the dock:
+A **YouTube** or **YouTube Music** link isn't opened in the YouTube Music app — doing that was
+found to close the tablet's split screen entirely. Instead, the dock looks up the video's title,
+cleans it up, and searches for that song in your own Spotify account, then plays the best match.
 
-1. asks YouTube's public oEmbed endpoint what the video actually is (no key needed),
-2. cleans the title into a plain search query, and
-3. searches for that query in **your own Spotify catalogue** and plays the first match.
+That lookup needs your own free Spotify Developer Dashboard app — a client id and secret, not a
+login, not Premium. Without it, Spotify links still work exactly as above; only YouTube links
+need this. See [Spotify app credentials](#6-spotify-app-credentials-for-youtube-links) for the
+five-minute setup.
 
-Step 3 needs your own free Spotify Developer Dashboard app — a client id and secret, not a login,
-not Premium. Without it, Spotify links still work exactly as above; only YouTube links need this.
-See [Spotify app credentials](#6-spotify-app-credentials-for-youtube-links) for the five-minute
-setup.
-
-Apple Music and Amazon Music links are recognised and declined by name — there is no keyless way
-to resolve either into a Spotify search, and that was checked rather than assumed (see the
-[payload handling](#payload-handling) notes below).
+Apple Music and Amazon Music links are recognised and declined by name — there's no way to look
+either of those up without a login, so neither is supported.
 
 ## Requirements
 
@@ -299,173 +294,21 @@ without this step.
 3. Save, then copy the app's **Client ID** and **Client secret** (click **View client secret**).
 4. Paste both into the dock's settings sheet, next to the ntfy topic.
 
-These are your own credentials. They are stored only in `SharedPreferences` on the tablet, are
-never written to the log, and are not part of this repository.
-
-## Architecture
-
-### Keeping it small
-
-| Choice | Why |
-| --- | --- |
-| Kotlin + XML views | No Compose runtime, no Flutter/RN engine |
-| AppCompat + ConstraintLayout only | Material Components dropped — the dark car theme needs nothing from it |
-| `org.json` (platform) | No Gson/Moshi/kotlinx-serialization |
-| Activity-scoped collaborators | No services, no WorkManager, no extra process |
-| Album art downscaled before display | Spotify ships 640×640 ARGB_8888 ≈ 1.6 MB bitmaps |
-
-Dependencies: `okhttp`, `okhttp-sse`, `androidx.appcompat`, `androidx.constraintlayout`,
-`androidx.recyclerview`, `androidx.media` (shuffle only — see below), and JUnit for tests.
-That's the whole list.
-
-### Layout of the code
-
-| File | Responsibility |
-| --- | --- |
-| `PayloadRouter.kt` | Pure: decides what an incoming message is — map link, Spotify link, YouTube link, unsupported, or nothing |
-| `DestinationParser.kt` | Pure: a routed map payload → a destination string |
-| `SpotifyUri.kt` | Pure: builds the `spotify:` URI that actually starts playback |
-| `MusicQuery.kt` | Pure: cleans a YouTube title into a search query |
-| `MusicParser.kt` | Pure: parsing for the oEmbed, search and token API replies |
-| `MusicLookup.kt` | YouTube oEmbed network call |
-| `SpotifySearch.kt` | Spotify Web API client-credentials token + search |
-| `MusicResolver.kt` | Chains the lookup and search off the main thread |
-| `LinkLauncher.kt` | Fires the `ACTION_VIEW` intent that actually starts Spotify |
-| `NtfyBridge.kt` | SSE connection to ntfy.sh, backoff reconnect, status |
-| `Navigator.kt` | `google.navigation:` intent, survives Maps being absent |
-| `MediaHub.kt` | Active media session, metadata, art scaling, transport, queue, shuffle |
-| `QueueAdapter.kt` | Queue rows; the playing one is accented |
-| `PlaybackFormat.kt` / `QueueMath.kt` | Pure: time formatting and "what's next" |
-| `WeatherHub.kt` | Location + Open-Meteo fetch, 15-minute refresh |
-| `WeatherParser.kt` / `WeatherCode.kt` / `WeatherFormat.kt` | Pure: parsing, WMO code mapping, display formatting |
-| `SpotifyWake.kt` | Media-button broadcast that wakes Spotify off screen |
-| `DockNotificationListener.kt` | Empty — exists only to be the grantable notification-listener component |
-| `Prefs.kt` | The ntfy topic and Spotify credentials, in `SharedPreferences` (never in source) |
-| `MainActivity.kt` | Wiring, the dock UI, the settings sheet |
-
-### Layout (two panes, chosen by height)
-
-The dock has two layouts, chosen by the height of its own pane — not by device orientation,
-because Android reports a landscape side-column as `port` (it is taller than it is wide):
-
-| Pane | Resources | Shape |
-|------|-----------|-------|
-| ≥ 600dp tall | `res/layout-h600dp/`, `res/values-h600dp/` | Hero column: clock/weather row, large cover, big play button, "up next" pill, full-height queue |
-| shorter | `res/layout/`, `res/values/` | Wide strip: small cover beside the text, controls on one row |
-
-Both use the same view ids, so `MainActivity` and ViewBinding are shared across them.
-`MainActivity` must **not** declare `screenSize`/`screenLayout` in `configChanges`, or the
-activity is never recreated and the right layout is never re-inflated.
-
-### Time, date and conditions
-
-The clock and date are platform `TextClock` views — they tick themselves and cost nothing.
-
-The condition icon comes from Open-Meteo's WMO `weather_code`, folded into nine icons worth
-drawing at a glance, tinted per condition, with `is_day` choosing sun or moon. The temperature
-comes from [Open-Meteo](https://open-meteo.com), keyless and accountless, refreshed every 15
-minutes while the dock is on screen.
-
-Position comes from `LocationManager.getLastKnownLocation` across the passive, network and GPS
-providers — nothing requests a *new* fix, since Maps is normally running right next door and its
-fix is reused. The app holds `ACCESS_COARSE_LOCATION` only. What leaves the tablet is a latitude
-and longitude rounded to two decimal places (about a kilometre) and nothing else; coordinates are
-never logged.
+These are your own credentials. They are stored only on the tablet itself, are never written
+to the log, and are not part of this repository.
 
 ## Payload handling
 
-One topic carries both map destinations and music links. Every message goes through
-`PayloadRouter` first, which decides between five outcomes:
+One topic carries both map destinations and music links. Here's what each kind does:
 
-| Payload | Route | What happens |
-|---------|-------|--------------|
-| `open.spotify.com/track/<id>`, or a bare `spotify:track:<id>` | `Play` | Played in Spotify |
-| `open.spotify.com/album\|playlist\|artist/<id>` | `Play` | Played, with a `:play` suffix (see below) |
-| `open.spotify.com/station/<type>/<id>` | `Play` | Plays what the station is built from |
-| `music.youtube.com`, `youtube.com`, `youtu.be` | `Lookup` | Resolved to a song, searched for in Spotify, played |
-| `music.apple.com`, `music.amazon.*` | `Unsupported` | Declined by name, with a toast |
-| anything else | `Navigate` | Google Maps, exactly as before |
+| You share... | What happens |
+|---------|--------------|
+| A Spotify track, album, playlist, artist or station link | Played in Spotify on the tablet |
+| A YouTube or YouTube Music link | Looked up, then searched for and played in Spotify |
+| An Apple Music or Amazon Music link | Declined, with a toast — not supported |
+| Anything else (a Google Maps link) | Sent to Google Maps as a destination |
 
 Spotify is the only app the dock ever launches.
-
-### Why an Intent and not the MediaController
-
-The obvious route is `transportControls.playFromUri()` on the session the dock already holds.
-**It does not work.** Spotify advertises both `ACTION_PLAY_FROM_URI` and
-`ACTION_PLAY_FROM_SEARCH` in its action mask and silently discards both from a third-party
-controller — verified on-device: each call went out with the correct mask, and seconds later
-Spotify was still paused at the same position on the same queue item. The action bits describe
-capability, not permission — almost certainly a caller allowlist for Android Auto, Assistant and
-Wear.
-
-`LinkLauncher` therefore fires an `ACTION_VIEW` intent at Spotify, which it does act on. Because
-Spotify's task already sits in the split-screen stack, this takes the dock's pane rather than the
-whole screen, and `MainActivity` takes the pane back afterwards.
-
-**The return waits for playback, not for a clock.** No fixed delay worked in testing: returning
-too early stopped Spotify mid-startup and the link was lost outright, while a cold start can take
-several seconds to even publish a media session. So the dock keeps watching the media session
-while it is off screen and takes its pane back the moment a *different* track starts playing,
-with a generous backstop in case nothing ever plays.
-
-Two permissions make the return possible, and the dock degrades gracefully without the first:
-
-- `SYSTEM_ALERT_WINDOW` ("display over other apps") — draws nothing. It is the one
-  user-grantable exemption from Android's background-activity-launch restrictions. Without it,
-  the return is silently dropped: Android accepts the request and no window is ever created.
-- `REORDER_TASKS` — lets the dock call `moveTaskToFront`. The simpler
-  `FLAG_ACTIVITY_REORDER_TO_FRONT` is not enough, because it reorders an activity *within its own
-  task*, and the dock is already the top of its own task; what has to move is the whole task, to
-  the top of the split-screen stack.
-
-### Why containers need a `:play` suffix
-
-A bare container URI **opens the page without playing it** — confirmed on-device:
-`spotify:playlist:<id>` left Spotify with no media session at all, while the same id as
-`spotify:playlist:<id>:play` started playing immediately. Single tracks start on their own, so
-`SpotifyUri` adds the suffix only for albums, playlists and artists. Spotify builds its own
-continuation queue off whatever it's given, so "keep playing songs like this one" needs nothing
-extra from the dock.
-
-### Why YouTube links are searched for, not opened
-
-YouTube Music *can* be driven by the dock — it publishes a media session, and `MediaHub` will
-attach to whichever supported player is playing. But launching it by intent dismisses split
-screen entirely, unlike Spotify, and placing its task in the split beforehand does not fix this.
-So a YouTube link is resolved instead, in `MusicResolver`:
-
-1. YouTube's public **oEmbed** endpoint (keyless) gives the video's title and channel.
-2. `MusicQuery` strips promotional furniture — `(Official Video)`, `| 4K Remaster`, `- Topic` —
-   while deliberately keeping a `(From "…")` bracket, which is often the only thing telling two
-   film songs apart.
-3. Spotify's `/v1/search` returns the single best match, and that track plays.
-
-The dock still *follows* YouTube Music if you start it yourself; it just never launches it.
-
-### Shuffle
-
-The status row carries a shuffle toggle, deliberately placed there rather than in the transport
-row: a fourth control there would push the large play button off centre, and shuffle is a
-set-once preference rather than a per-song action.
-
-Shuffle does not exist in the framework media-session API at all — `android.media.session` has
-no getter, setter, callback or constants for it. It lives only in the AndroidX compat layer,
-which is the one reason `androidx.media` is a dependency: the dock keeps its framework
-`MediaController` for everything else and builds a `MediaControllerCompat` over the same session
-token purely for shuffle. The button is lit from what the player actually reports, never from
-what the dock last asked for, and it hides itself entirely when a player doesn't advertise the
-capability.
-
-### Map destinations
-
-`DestinationParser` takes, in order:
-
-1. the `q` query parameter (`?q=Amwaj+Mall,+Prince+Faisal...` → `Amwaj Mall, Prince Faisal...`),
-2. `@lat,lng` from a dropped-pin or `/place/.../@...` URL,
-3. the trimmed raw text.
-
-A missing `https://` is added, a markdown-wrapped link is unwrapped by the same URL scan, and
-blank or `triggered` messages are ignored.
 
 ## Known limitations
 
@@ -474,20 +317,18 @@ blank or `triggered` messages are ignored.
   This is a deliberate choice, not an oversight — a `since=` catch-up window was considered and
   left out.
 - **The "display over other apps" permission is manual.** It can't be requested through the
-  normal runtime-permission dialog; the dock's settings sheet links straight to the right toggle.
+  usual Android permission popup; the dock's settings sheet links straight to the right toggle.
   Without it, music links still play, the dock just won't reclaim its pane automatically
   afterwards.
 - **YouTube Music is control-only.** The dock will show and drive it if you open it yourself,
-  but a shared YouTube link always plays through Spotify search, by design (see above).
-- Apple Music and Amazon Music links are declined outright; neither has a workable keyless path
-  to a Spotify search, and Amazon Music in particular exposes no usable metadata at all without
-  one.
+  but a shared YouTube link always plays through Spotify search instead.
+- Apple Music and Amazon Music links are declined outright; there's no way to look either of
+  them up without a login.
 
 ## Security and privacy notes
 
-- The ntfy.sh topic and the Spotify client id/secret are treated as secrets: they live only in
-  `SharedPreferences` on the tablet, are never written to the log, and are not part of this
-  repository (see `.gitignore`).
+- The ntfy.sh topic and the Spotify client id/secret are treated as secrets: they live only on
+  the tablet itself, are never written to the log, and are not part of this repository.
 - Only coarse, rounded location is ever used, and only to look up a temperature; it is never
   logged or sent anywhere but Open-Meteo.
 - Anyone who knows your ntfy topic name can post to it, which is why step 2 above asks for a
@@ -495,4 +336,4 @@ blank or `triggered` messages are ignored.
 
 ## License
 
-No license yet — haven't decided on one. Until I do, treat this as "look, don't reuse".
+[MIT](LICENSE) — a personal project, shared as-is. Use it, fork it, adapt it for your own car.
