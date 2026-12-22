@@ -1,0 +1,457 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Hero layout for a tall dock pane (>= 600dp high): the landscape split-screen
+  column on the Lenovo TB-X6C6X is 432 x 760dp. Same view ids as the portrait
+  strip in res/layout/, so MainActivity and ViewBinding are untouched.
+-->
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/dock_bg"
+    android:padding="@dimen/dock_padding"
+    tools:layout_height="760dp"
+    tools:layout_width="432dp">
+
+    <!-- Status row -->
+
+    <ImageView
+        android:id="@+id/statusDot"
+        android:layout_width="@dimen/status_dot"
+        android:layout_height="@dimen/status_dot"
+        android:contentDescription="@string/cd_status"
+        android:src="@drawable/bg_status_dot"
+        app:layout_constraintBottom_toBottomOf="@id/settingsButton"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/settingsButton"
+        tools:tint="@color/accent" />
+
+    <TextView
+        android:id="@+id/statusText"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="8dp"
+        android:ellipsize="end"
+        android:singleLine="true"
+        android:textColor="@color/text_secondary"
+        android:textSize="14sp"
+        app:layout_constraintBottom_toBottomOf="@id/statusDot"
+        app:layout_constraintEnd_toStartOf="@id/sourceLabel"
+        app:layout_constraintStart_toEndOf="@id/statusDot"
+        app:layout_constraintTop_toTopOf="@id/statusDot"
+        tools:text="Connected" />
+
+    <TextView
+        android:id="@+id/sourceLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="10dp"
+        android:letterSpacing="0.04"
+        android:textAllCaps="true"
+        android:textColor="@color/status_idle"
+        android:textSize="11sp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/settingsButton"
+        app:layout_constraintEnd_toStartOf="@id/shuffleButton"
+        app:layout_constraintTop_toTopOf="@id/settingsButton"
+        tools:text="Spotify"
+        tools:visibility="visible" />
+
+    <ImageButton
+        android:id="@+id/shuffleButton"
+        android:layout_width="@dimen/settings_button"
+        android:layout_height="@dimen/settings_button"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/cd_shuffle"
+        android:padding="7dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_shuffle"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/settingsButton"
+        app:layout_constraintEnd_toStartOf="@id/queueButton"
+        app:layout_constraintTop_toTopOf="@id/settingsButton"
+        tools:visibility="visible" />
+
+    <ImageButton
+        android:id="@+id/queueButton"
+        android:layout_width="@dimen/settings_button"
+        android:layout_height="@dimen/settings_button"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/cd_queue"
+        android:padding="7dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_queue"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/settingsButton"
+        app:layout_constraintEnd_toStartOf="@id/settingsButton"
+        app:layout_constraintTop_toTopOf="@id/settingsButton"
+        tools:visibility="visible" />
+
+    <ImageButton
+        android:id="@+id/settingsButton"
+        android:layout_width="@dimen/settings_button"
+        android:layout_height="@dimen/settings_button"
+        android:layout_marginStart="6dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/cd_settings"
+        android:padding="7dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_settings"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/permissionBanner"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_banner"
+        android:padding="10dp"
+        android:text="@string/permission_banner"
+        android:textColor="@color/status_warn"
+        android:textSize="13sp"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/settingsButton"
+        tools:visibility="gone" />
+
+    <!-- Now playing card: fills the rest of the column -->
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/card"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_card"
+        android:clipToOutline="true"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/permissionBanner">
+
+        <!-- Blurred cover art behind the whole card, under a legibility scrim -->
+
+        <View
+            android:id="@+id/artWash"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <!-- One-line widget row: time and date left, conditions right -->
+
+        <TextClock
+            android:id="@+id/clock"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/card_padding"
+            android:layout_marginTop="16dp"
+            android:format12Hour="h:mm"
+            android:format24Hour="HH:mm"
+            android:letterSpacing="-0.02"
+            android:textColor="@color/text_primary"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="6:07" />
+
+        <TextClock
+            android:id="@+id/dateText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="9dp"
+            android:format12Hour="a · EEE d MMM"
+            android:format24Hour="EEE d MMM"
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp"
+            app:layout_constraintBaseline_toBaselineOf="@id/clock"
+            app:layout_constraintStart_toEndOf="@id/clock"
+            tools:text="pm · Mon 21 Dec" />
+
+        <ImageView
+            android:id="@+id/weatherIcon"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:layout_marginEnd="7dp"
+            android:contentDescription="@string/cd_conditions"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="@id/clock"
+            app:layout_constraintEnd_toStartOf="@id/temperature"
+            app:layout_constraintTop_toTopOf="@id/clock"
+            tools:src="@drawable/ic_wx_clear"
+            tools:tint="@color/wx_sun"
+            tools:visibility="visible" />
+
+        <TextView
+            android:id="@+id/temperature"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:contentDescription="@string/cd_temperature"
+            android:foreground="?android:attr/selectableItemBackgroundBorderless"
+            android:minWidth="48dp"
+            android:paddingStart="10dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="6dp"
+            android:textAlignment="center"
+            android:textColor="@color/text_secondary"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="@id/clock"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/clock"
+            tools:text="17°" />
+
+        <ImageView
+            android:id="@+id/albumArt"
+            android:layout_width="@dimen/album_art"
+            android:layout_height="@dimen/album_art"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_art"
+            android:contentDescription="@string/cd_album_art"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_album_placeholder"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/clock" />
+
+        <TextView
+            android:id="@+id/trackTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/card_padding"
+            android:layout_marginTop="18dp"
+            android:layout_marginEnd="@dimen/card_padding"
+            android:ellipsize="end"
+            android:gravity="center_horizontal"
+            android:letterSpacing="-0.015"
+            android:lineSpacingExtra="-2sp"
+            android:maxLines="2"
+            android:textColor="@color/text_primary"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/albumArt"
+            tools:text="Oru Devathai" />
+
+        <TextView
+            android:id="@+id/trackArtist"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/card_padding"
+            android:layout_marginTop="4dp"
+            android:layout_marginEnd="@dimen/card_padding"
+            android:ellipsize="end"
+            android:gravity="center_horizontal"
+            android:singleLine="true"
+            android:textColor="@color/text_secondary"
+            android:textSize="16sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/trackTitle"
+            tools:text="Yuvan Shankar Raja, Roop Kumar Rathod" />
+
+        <!-- Scrub row -->
+
+        <TextView
+            android:id="@+id/positionText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/card_padding"
+            android:minWidth="40dp"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp"
+            app:layout_constraintBottom_toBottomOf="@id/seekBar"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@id/seekBar"
+            tools:text="3:17" />
+
+        <SeekBar
+            android:id="@+id/seekBar"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginEnd="8dp"
+            android:layout_marginBottom="16dp"
+            android:contentDescription="@string/cd_progress"
+            android:maxHeight="5dp"
+            android:minHeight="5dp"
+            android:paddingStart="0dp"
+            android:paddingEnd="0dp"
+            android:progressDrawable="@drawable/seek_progress"
+            android:splitTrack="false"
+            android:thumb="@drawable/seek_thumb"
+            app:layout_constraintBottom_toTopOf="@id/transportPill"
+            app:layout_constraintEnd_toStartOf="@id/durationText"
+            app:layout_constraintStart_toEndOf="@id/positionText"
+            app:layout_constraintTop_toBottomOf="@id/trackArtist"
+            app:layout_constraintVertical_bias="1.0"
+            tools:progress="55" />
+
+        <TextView
+            android:id="@+id/durationText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/card_padding"
+            android:gravity="end"
+            android:minWidth="40dp"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp"
+            app:layout_constraintBottom_toBottomOf="@id/seekBar"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/seekBar"
+            tools:text="4:56" />
+
+        <!-- Transport pill -->
+
+        <LinearLayout
+            android:id="@+id/transportPill"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/bg_pill_glass"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingStart="10dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="8dp"
+            app:layout_constraintBottom_toTopOf="@id/upNext"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent">
+
+            <ImageButton
+                android:id="@+id/previous"
+                android:layout_width="@dimen/transport_side"
+                android:layout_height="@dimen/transport_side"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/cd_previous"
+                android:padding="18dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_skip_previous" />
+
+            <ImageButton
+                android:id="@+id/playPause"
+                android:layout_width="@dimen/transport_main"
+                android:layout_height="@dimen/transport_main"
+                android:layout_marginStart="14dp"
+                android:layout_marginEnd="14dp"
+                android:background="@drawable/bg_circle_accent"
+                android:contentDescription="@string/cd_play"
+                android:padding="24dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_play" />
+
+            <ImageButton
+                android:id="@+id/next"
+                android:layout_width="@dimen/transport_side"
+                android:layout_height="@dimen/transport_side"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/cd_next"
+                android:padding="18dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_skip_next" />
+        </LinearLayout>
+
+        <!-- Up next: a tap target that opens the full-height queue -->
+
+        <TextView
+            android:id="@+id/upNext"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_marginStart="@dimen/card_padding"
+            android:layout_marginEnd="@dimen/card_padding"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/bg_pill_glass"
+            android:drawablePadding="10dp"
+            android:drawableStart="@drawable/ic_queue"
+            android:drawableTint="@color/accent"
+            android:ellipsize="end"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:singleLine="true"
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            tools:text="Up next · Kaathodu Kaathanen"
+            tools:visibility="visible" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- Queue panel: slides up over the card, full column height -->
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/queuePanel"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_card"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/permissionBanner"
+        tools:visibility="gone">
+
+        <TextView
+            android:id="@+id/queueTitleText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/card_padding"
+            android:layout_marginTop="14dp"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:text="@string/queue_title"
+            android:textColor="@color/text_primary"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="@id/queueClose"
+            app:layout_constraintEnd_toStartOf="@id/queueClose"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <ImageButton
+            android:id="@+id/queueClose"
+            android:layout_width="@dimen/settings_button"
+            android:layout_height="@dimen/settings_button"
+            android:layout_marginTop="10dp"
+            android:layout_marginEnd="12dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_close"
+            android:padding="7dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_close"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/queueList"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginTop="10dp"
+            android:clipToPadding="false"
+            android:paddingBottom="10dp"
+            android:scrollbars="vertical"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/queueClose" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

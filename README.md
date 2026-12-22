@@ -1,0 +1,397 @@
+# Car Dock
+
+A lightweight, native Android dashboard for a tablet mounted in a car. It lives in split screen
+beside Google Maps, puts the clock, weather and whatever is playing on one glanceable panel, and
+lets a phone — your own or a passenger's — push a destination or a song to it over the internet
+with a single tap, no cable and no companion app running on the phone.
+
+Built for a 3 GB Lenovo TB-X6C6X in landscape, but nothing about it is tablet-specific beyond the
+two layouts described below.
+
+This is a personal, non-commercial project: one car, one tablet, one Spotify account. It is
+shared as-is, in case the design or the hard-won Android details are useful to someone else
+wiring up the same kind of dock.
+
+## What it does
+
+- **Media control** for whatever is playing in Spotify, via the platform `MediaSessionManager` —
+  no Spotify SDK, no API keys, no extra login. Scrub bar, "up next", shuffle, and the full play
+  queue in a panel that slides up inside the dock's own pane.
+- **Time, date and conditions** on one line above the cover art, in the tall layout: a
+  self-ticking clock and date, and a day/night-aware weather icon from a free, keyless source.
+- **Send a destination from your phone**: share any Google Maps link to a Shortcut (iPhone) or
+  equivalent (Android), and Google Maps on the tablet starts turn-by-turn navigation within a
+  second or two — no tapping around on the tablet itself.
+- **Send a song from your phone**: share a Spotify link, or a YouTube / YouTube Music link, to
+  the same Shortcut, and it starts playing in Spotify on the tablet. A YouTube link is resolved
+  to a song title and searched for in Spotify — see [Supported music services](#supported-music-services)
+  below for what that needs.
+- **Spotify wake from the dock itself**: tap play with nothing running and the dock asks
+  Spotify to start, over a plain media-button broadcast, with no window ever appearing over Maps.
+
+All of this over one private channel: a single [ntfy.sh](https://ntfy.sh) topic the dock
+subscribes to, which costs nothing, needs no account on the tablet, and never touches your Google
+or Spotify credentials.
+
+## Supported music services
+
+**The tablet only needs the Spotify app installed.** Car Dock drives Spotify directly through its
+media session and, when it has to start something, through a plain `ACTION_VIEW` intent — no
+other music app is required on the tablet, and no music app's own automation or SDK is used.
+
+A **YouTube** or **YouTube Music** link is not opened in the YouTube Music app. Launching that
+app from the background was found to dismiss the tablet's split screen entirely (see
+[Why YouTube links are searched for, not opened](#why-youtube-links-are-searched-for-not-opened)), so instead the dock:
+
+1. asks YouTube's public oEmbed endpoint what the video actually is (no key needed),
+2. cleans the title into a plain search query, and
+3. searches for that query in **your own Spotify catalogue** and plays the first match.
+
+Step 3 needs your own free Spotify Developer Dashboard app — a client id and secret, not a login,
+not Premium. Without it, Spotify links still work exactly as above; only YouTube links need this.
+See [Spotify app credentials](#spotify-app-credentials-for-youtube-links) for the five-minute
+setup.
+
+Apple Music and Amazon Music links are recognised and declined by name — there is no keyless way
+to resolve either into a Spotify search, and that was checked rather than assumed (see the
+[payload handling](#payload-handling) notes below).
+
+## Requirements
+
+- An Android tablet or phone, API 26+, with a notification-listener permission the dock can be
+  granted (this is normal; it's how the dock reads whatever media session is active).
+- The **Spotify** app installed and signed in. YouTube Music is not required.
+- Google Maps installed, for the navigation half.
+- A free [ntfy.sh](https://ntfy.sh) topic — just a name, no account needed on the tablet.
+- To play YouTube links: a free Spotify Developer Dashboard app (client id + secret).
+
+## Setup
+
+### 1. Build and install
+
+```bash
+git clone https://github.com/Ashadh007/car-dock.git
+cd car-dock
+./gradlew assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+JDK 17 and Android SDK 35 (build-tools 35.0.0) are needed to build. If `./gradlew` can't find a
+JDK, point `JAVA_HOME` at a JDK 17 install for that one command, e.g.:
+
+```bash
+JAVA_HOME=/path/to/jdk-17 ./gradlew assembleDebug
+```
+
+Run the unit test suite (pure logic only — no device needed) with:
+
+```bash
+./gradlew test
+```
+
+### 2. Create a private ntfy.sh topic
+
+This is the one channel that carries both destinations and music links, and it is effectively a
+password: anyone who knows the exact topic name can post to it.
+
+1. Open <https://ntfy.sh/app> in any browser.
+2. Click **Subscribe to topic** and pick a long, hard-to-guess name
+   (e.g. `my-car-dash-7391` — not `my-car-dash`).
+3. Use this exact name in the dock's settings (step 3) and in your phone's Shortcut (step 4).
+
+### 3. First run on the tablet
+
+1. Launch **Car Dock**. Tap the amber banner → grant **Car Dock media access** under
+   notification access. Come back; the banner disappears.
+2. Tap the gear icon → enter your ntfy.sh **topic name** (just the name, not the full URL).
+   The dot turns green and the status reads `Connected`.
+3. If you want YouTube links to play, also enter your Spotify **Client ID** and **Client
+   secret** here — see [below](#spotify-app-credentials-for-youtube-links).
+4. Put Spotify in the background, open Google Maps, and split-screen Car Dock beside it
+   (landscape) or underneath it (portrait). Drag the divider to taste — the layout follows.
+5. The first time a link actually launches Spotify, Android may need one extra permission
+   granted so the dock can reclaim its pane afterwards — the dock's **Allow return** button in
+   settings opens the exact toggle (**Settings → Apps → Car Dock → Display over other apps**).
+   Everything else works without it; only the automatic "return to dock" step needs it.
+
+### 4. Set up your phone to send links
+
+The dock listens on one ntfy.sh topic for two kinds of message: a shared Google Maps link, and a
+shared Spotify / YouTube / YouTube Music link. Both go to the exact same Shortcut.
+
+#### iPhone (Apple Shortcuts)
+
+This shortcut avoids the empty-body issue some versions of iOS have with `ntfy.sh` by expanding
+the link and sending it as plain text.
+
+1. Open the **Shortcuts** app and tap **`+`** to create a new shortcut. Rename it
+   **`Send to Car`**.
+2. Tap the **`ⓘ`** info icon → toggle **Show in Share Sheet** on → **Done**. At the top of the
+   editor, set **Receive input from Share Sheet** to accept **URLs**, **Text**, and
+   **Maps Links**.
+3. Add **Get URLs from Input**, input set to **Shortcut Input** (this strips extra text that
+   Maps and Spotify sometimes attach to a shared link).
+4. Add **Expand URL**, connected to the URLs from the previous step (this turns a shortened
+   `maps.app.goo.gl/...` or `spotify.link/...` share into its full address).
+5. Add a **Text** action and insert the **Expanded URL** variable into it. This step matters:
+   wrapping the URL in `Text` is what forces iOS to send it as a plain-text body instead of an
+   empty one.
+6. Add **Get Contents of URL** → URL: `https://ntfy.sh/YOUR-TOPIC-NAME` (your real topic from
+   step 2) → expand the options → **Method: POST**, **Request Body: File**, **File:** the
+   **Text** output from the previous step.
+7. Optionally add **Show Notification** with the message `Sent to Car`, for a quick confirmation.
+
+To use it: share a Google Maps place, a Spotify track/playlist, or a YouTube video to
+**Send to Car** from the Share Sheet. Confirm on your ntfy.sh browser tab (or the tablet) that
+the full link arrives rather than the word `triggered`.
+
+#### Android phone or tablet
+
+Android's Share Sheet works the same way; pick whichever of these you already have or prefer.
+
+**HTTP Shortcuts** (Play Store and F-Droid, free and open source) — the closest Android
+equivalent to Apple Shortcuts:
+
+1. Install **HTTP Shortcuts**. Tap **`+`** → **Create from scratch** → **Regular HTTP Shortcut**,
+   name it **`Send to Car`**.
+2. Under **Basic Request Settings**: **Method: POST**, **URL:** `https://ntfy.sh/YOUR-TOPIC-NAME`.
+3. Under **Variables** (the `{}` icon), add a **Text** variable named `shared_text` with
+   **Share Text** / **Allow Share** enabled.
+4. Under **Request Body**, set type to **Custom Text** and insert `{shared_text}`.
+5. Under **Misc / Trigger**, enable **Show in Share Menu**.
+6. Share a Maps place, Spotify link, or YouTube link → **HTTP Shortcuts → Send to Car**.
+
+> Android's Google Maps share sheet gives a shortened `maps.app.goo.gl/...` link rather than the
+> expanded one iOS produces. Car Dock's parser already follows `q=` and `@lat,lng` patterns in
+> whatever URL it receives; if a shortened link ever doesn't resolve, add a quick redirect-follow
+> `GET` step in HTTP Shortcuts before the `POST`, or use **Expand URL**-equivalent apps.
+
+**MacroDroid** (free tier) — easiest visual builder:
+
+1. New Macro → **Trigger: Share to MacroDroid** (or a floating button).
+2. **Action: Web Interactions → HTTP Request** — **Method: POST**, **URL:**
+   `https://ntfy.sh/YOUR-TOPIC-NAME`, **Content Body:** the shared-text variable
+   (`[shared_text]` or `[clipboard]`).
+
+**Tasker** (paid, for existing users):
+
+1. Profile: **Event → UI → Share** (or the AutoShare plugin) to capture a shared link.
+2. Action: **Net → HTTP Request** — **Method: POST**, **URL:**
+   `https://ntfy.sh/YOUR-TOPIC-NAME`, **Body:** `%evtprm()`.
+
+**Official `ntfy` app** (zero setup, more taps per send):
+
+1. Install **ntfy** from the Play Store or F-Droid and subscribe to your topic.
+2. Share → Copy Link in Maps or Spotify, open `ntfy`, paste and send as a message in your topic.
+
+### 5. Spotify app credentials (for YouTube links)
+
+Only needed if you want a shared YouTube or YouTube Music link to play. Spotify links work
+without this step.
+
+1. Create an app at <https://developer.spotify.com/dashboard>. Name and description can be
+   anything; website can be left blank. Tick **Web API** if asked which APIs you'll use.
+2. The form requires a **Redirect URI** even though Car Dock never uses it (there is no login
+   step). Use `http://127.0.0.1:8080/callback` — plain `localhost` is rejected by the dashboard,
+   and a loopback address with no port is rejected too.
+3. Save, then copy the app's **Client ID** and **Client secret** (click **View client secret**).
+4. Paste both into the dock's settings sheet, next to the ntfy topic.
+
+These are your own credentials. They are stored only in `SharedPreferences` on the tablet, are
+never written to the log, and are not part of this repository.
+
+## Architecture
+
+### Keeping it small
+
+| Choice | Why |
+| --- | --- |
+| Kotlin + XML views | No Compose runtime, no Flutter/RN engine |
+| AppCompat + ConstraintLayout only | Material Components dropped — the dark car theme needs nothing from it |
+| `org.json` (platform) | No Gson/Moshi/kotlinx-serialization |
+| Activity-scoped collaborators | No services, no WorkManager, no extra process |
+| Album art downscaled before display | Spotify ships 640×640 ARGB_8888 ≈ 1.6 MB bitmaps |
+
+Dependencies: `okhttp`, `okhttp-sse`, `androidx.appcompat`, `androidx.constraintlayout`,
+`androidx.recyclerview`, `androidx.media` (shuffle only — see below), and JUnit for tests.
+That's the whole list.
+
+### Layout of the code
+
+| File | Responsibility |
+| --- | --- |
+| `PayloadRouter.kt` | Pure: decides what an incoming message is — map link, Spotify link, YouTube link, unsupported, or nothing |
+| `DestinationParser.kt` | Pure: a routed map payload → a destination string |
+| `SpotifyUri.kt` | Pure: builds the `spotify:` URI that actually starts playback |
+| `MusicQuery.kt` | Pure: cleans a YouTube title into a search query |
+| `MusicParser.kt` | Pure: parsing for the oEmbed, search and token API replies |
+| `MusicLookup.kt` | YouTube oEmbed network call |
+| `SpotifySearch.kt` | Spotify Web API client-credentials token + search |
+| `MusicResolver.kt` | Chains the lookup and search off the main thread |
+| `LinkLauncher.kt` | Fires the `ACTION_VIEW` intent that actually starts Spotify |
+| `NtfyBridge.kt` | SSE connection to ntfy.sh, backoff reconnect, status |
+| `Navigator.kt` | `google.navigation:` intent, survives Maps being absent |
+| `MediaHub.kt` | Active media session, metadata, art scaling, transport, queue, shuffle |
+| `QueueAdapter.kt` | Queue rows; the playing one is accented |
+| `PlaybackFormat.kt` / `QueueMath.kt` | Pure: time formatting and "what's next" |
+| `WeatherHub.kt` | Location + Open-Meteo fetch, 15-minute refresh |
+| `WeatherParser.kt` / `WeatherCode.kt` / `WeatherFormat.kt` | Pure: parsing, WMO code mapping, display formatting |
+| `SpotifyWake.kt` | Media-button broadcast that wakes Spotify off screen |
+| `DockNotificationListener.kt` | Empty — exists only to be the grantable notification-listener component |
+| `Prefs.kt` | The ntfy topic and Spotify credentials, in `SharedPreferences` (never in source) |
+| `MainActivity.kt` | Wiring, the dock UI, the settings sheet |
+
+### Layout (two panes, chosen by height)
+
+The dock has two layouts, chosen by the height of its own pane — not by device orientation,
+because Android reports a landscape side-column as `port` (it is taller than it is wide):
+
+| Pane | Resources | Shape |
+|------|-----------|-------|
+| ≥ 600dp tall | `res/layout-h600dp/`, `res/values-h600dp/` | Hero column: clock/weather row, large cover, big play button, "up next" pill, full-height queue |
+| shorter | `res/layout/`, `res/values/` | Wide strip: small cover beside the text, controls on one row |
+
+Both use the same view ids, so `MainActivity` and ViewBinding are shared across them.
+`MainActivity` must **not** declare `screenSize`/`screenLayout` in `configChanges`, or the
+activity is never recreated and the right layout is never re-inflated.
+
+### Time, date and conditions
+
+The clock and date are platform `TextClock` views — they tick themselves and cost nothing.
+
+The condition icon comes from Open-Meteo's WMO `weather_code`, folded into nine icons worth
+drawing at a glance, tinted per condition, with `is_day` choosing sun or moon. The temperature
+comes from [Open-Meteo](https://open-meteo.com), keyless and accountless, refreshed every 15
+minutes while the dock is on screen.
+
+Position comes from `LocationManager.getLastKnownLocation` across the passive, network and GPS
+providers — nothing requests a *new* fix, since Maps is normally running right next door and its
+fix is reused. The app holds `ACCESS_COARSE_LOCATION` only. What leaves the tablet is a latitude
+and longitude rounded to two decimal places (about a kilometre) and nothing else; coordinates are
+never logged.
+
+## Payload handling
+
+One topic carries both map destinations and music links. Every message goes through
+`PayloadRouter` first, which decides between five outcomes:
+
+| Payload | Route | What happens |
+|---------|-------|--------------|
+| `open.spotify.com/track/<id>`, or a bare `spotify:track:<id>` | `Play` | Played in Spotify |
+| `open.spotify.com/album\|playlist\|artist/<id>` | `Play` | Played, with a `:play` suffix (see below) |
+| `open.spotify.com/station/<type>/<id>` | `Play` | Plays what the station is built from |
+| `music.youtube.com`, `youtube.com`, `youtu.be` | `Lookup` | Resolved to a song, searched for in Spotify, played |
+| `music.apple.com`, `music.amazon.*` | `Unsupported` | Declined by name, with a toast |
+| anything else | `Navigate` | Google Maps, exactly as before |
+
+Spotify is the only app the dock ever launches.
+
+### Why an Intent and not the MediaController
+
+The obvious route is `transportControls.playFromUri()` on the session the dock already holds.
+**It does not work.** Spotify advertises both `ACTION_PLAY_FROM_URI` and
+`ACTION_PLAY_FROM_SEARCH` in its action mask and silently discards both from a third-party
+controller — verified on-device: each call went out with the correct mask, and seconds later
+Spotify was still paused at the same position on the same queue item. The action bits describe
+capability, not permission — almost certainly a caller allowlist for Android Auto, Assistant and
+Wear.
+
+`LinkLauncher` therefore fires an `ACTION_VIEW` intent at Spotify, which it does act on. Because
+Spotify's task already sits in the split-screen stack, this takes the dock's pane rather than the
+whole screen, and `MainActivity` takes the pane back afterwards.
+
+**The return waits for playback, not for a clock.** No fixed delay worked in testing: returning
+too early stopped Spotify mid-startup and the link was lost outright, while a cold start can take
+several seconds to even publish a media session. So the dock keeps watching the media session
+while it is off screen and takes its pane back the moment a *different* track starts playing,
+with a generous backstop in case nothing ever plays.
+
+Two permissions make the return possible, and the dock degrades gracefully without the first:
+
+- `SYSTEM_ALERT_WINDOW` ("display over other apps") — draws nothing. It is the one
+  user-grantable exemption from Android's background-activity-launch restrictions. Without it,
+  the return is silently dropped: Android accepts the request and no window is ever created.
+- `REORDER_TASKS` — lets the dock call `moveTaskToFront`. The simpler
+  `FLAG_ACTIVITY_REORDER_TO_FRONT` is not enough, because it reorders an activity *within its own
+  task*, and the dock is already the top of its own task; what has to move is the whole task, to
+  the top of the split-screen stack.
+
+### Why containers need a `:play` suffix
+
+A bare container URI **opens the page without playing it** — confirmed on-device:
+`spotify:playlist:<id>` left Spotify with no media session at all, while the same id as
+`spotify:playlist:<id>:play` started playing immediately. Single tracks start on their own, so
+`SpotifyUri` adds the suffix only for albums, playlists and artists. Spotify builds its own
+continuation queue off whatever it's given, so "keep playing songs like this one" needs nothing
+extra from the dock.
+
+### Why YouTube links are searched for, not opened
+
+YouTube Music *can* be driven by the dock — it publishes a media session, and `MediaHub` will
+attach to whichever supported player is playing. But launching it by intent dismisses split
+screen entirely, unlike Spotify, and placing its task in the split beforehand does not fix this.
+So a YouTube link is resolved instead, in `MusicResolver`:
+
+1. YouTube's public **oEmbed** endpoint (keyless) gives the video's title and channel.
+2. `MusicQuery` strips promotional furniture — `(Official Video)`, `| 4K Remaster`, `- Topic` —
+   while deliberately keeping a `(From "…")` bracket, which is often the only thing telling two
+   film songs apart.
+3. Spotify's `/v1/search` returns the single best match, and that track plays.
+
+The dock still *follows* YouTube Music if you start it yourself; it just never launches it.
+
+### Shuffle
+
+The status row carries a shuffle toggle, deliberately placed there rather than in the transport
+row: a fourth control there would push the large play button off centre, and shuffle is a
+set-once preference rather than a per-song action.
+
+Shuffle does not exist in the framework media-session API at all — `android.media.session` has
+no getter, setter, callback or constants for it. It lives only in the AndroidX compat layer,
+which is the one reason `androidx.media` is a dependency: the dock keeps its framework
+`MediaController` for everything else and builds a `MediaControllerCompat` over the same session
+token purely for shuffle. The button is lit from what the player actually reports, never from
+what the dock last asked for, and it hides itself entirely when a player doesn't advertise the
+capability.
+
+### Map destinations
+
+`DestinationParser` takes, in order:
+
+1. the `q` query parameter (`?q=Amwaj+Mall,+Prince+Faisal...` → `Amwaj Mall, Prince Faisal...`),
+2. `@lat,lng` from a dropped-pin or `/place/.../@...` URL,
+3. the trimmed raw text.
+
+A missing `https://` is added, a markdown-wrapped link is unwrapped by the same URL scan, and
+blank or `triggered` messages are ignored.
+
+## Known limitations
+
+- **No replay of missed messages.** The ntfy bridge only runs while the dock is on screen; a
+  link sent while the tablet was off, locked, or mid-split-screen-transition is simply missed.
+  This is a deliberate choice, not an oversight — a `since=` catch-up window was considered and
+  left out.
+- **The "display over other apps" permission is manual.** It can't be requested through the
+  normal runtime-permission dialog; the dock's settings sheet links straight to the right toggle.
+  Without it, music links still play, the dock just won't reclaim its pane automatically
+  afterwards.
+- **YouTube Music is control-only.** The dock will show and drive it if you open it yourself,
+  but a shared YouTube link always plays through Spotify search, by design (see above).
+- Apple Music and Amazon Music links are declined outright; neither has a workable keyless path
+  to a Spotify search, and Amazon Music in particular exposes no usable metadata at all without
+  one.
+
+## Security and privacy notes
+
+- The ntfy.sh topic and the Spotify client id/secret are treated as secrets: they live only in
+  `SharedPreferences` on the tablet, are never written to the log, and are not part of this
+  repository (see `.gitignore`).
+- Only coarse, rounded location is ever used, and only to look up a temperature; it is never
+  logged or sent anywhere but Open-Meteo.
+- Anyone who knows your ntfy topic name can post to it, which is why step 2 above asks for a
+  long, unguessable one rather than a short word.
+
+## License
+
+No license has been chosen yet for this repository. Until one is added, all rights are reserved;
+treat the code as shared for reference rather than for reuse.

@@ -1,0 +1,28 @@
+[versions]
+agp = "8.7.3"
+kotlin = "2.0.21"
+appcompat = "1.7.0"
+constraintlayout = "2.2.0"
+recyclerview = "1.3.2"
+media = "1.7.0"
+okhttp = "4.12.0"
+junit = "4.13.2"
+json = "20240303"
+
+[libraries]
+androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
+androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
+androidx-recyclerview = { group = "androidx.recyclerview", name = "recyclerview", version.ref = "recyclerview" }
+# Shuffle and repeat exist only in the compat media-session layer; the
+# framework android.media.session API has no concept of them at all.
+androidx-media = { group = "androidx.media", name = "media", version.ref = "media" }
+okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
+okhttp-sse = { group = "com.squareup.okhttp3", name = "okhttp-sse", version.ref = "okhttp" }
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+# Test-only: the android.jar stub throws on every org.json call, so unit tests
+# that exercise JSON parsing need a real implementation. Never shipped.
+json = { group = "org.json", name = "json", version.ref = "json" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }

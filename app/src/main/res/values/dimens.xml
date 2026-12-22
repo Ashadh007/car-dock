@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="dock_padding">12dp</dimen>
+    <dimen name="album_art">84dp</dimen>
+    <dimen name="transport_side">64dp</dimen>
+    <dimen name="transport_main">84dp</dimen>
+    <dimen name="settings_button">36dp</dimen>
+    <dimen name="status_dot">10dp</dimen>
+    <dimen name="dialog_padding">20dp</dimen>
+    <dimen name="card_padding">14dp</dimen>
+    <dimen name="art_corner">12dp</dimen>
+    <dimen name="queue_row">56dp</dimen>
+</resources>

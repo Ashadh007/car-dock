@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Car Dock</string>
+    <string name="listener_label">Car Dock media access</string>
+
+    <string name="status_no_topic">Topic not set</string>
+    <string name="status_connecting">Connecting…</string>
+    <string name="status_connected">Connected</string>
+    <string name="status_reconnecting">Reconnecting…</string>
+    <string name="status_destination">→ %1$s</string>
+
+    <string name="nothing_playing">Nothing playing</string>
+    <string name="waking_spotify">Waking Spotify…</string>
+    <string name="spotify_missing">Spotify is not installed</string>
+    <string name="maps_missing">Google Maps is not installed</string>
+    <string name="permission_banner">Tap to grant notification access so Car Dock can read media</string>
+
+    <string name="topic_title">ntfy.sh topic</string>
+    <string name="topic_hint">your-secret-topic</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+
+    <string name="cd_settings">Settings</string>
+    <string name="cd_album_art">Album art</string>
+    <string name="cd_previous">Previous track</string>
+    <string name="cd_next">Next track</string>
+    <string name="cd_play">Play</string>
+    <string name="cd_pause">Pause</string>
+    <string name="cd_status">Bridge status</string>
+    <string name="cd_shuffle">Shuffle</string>
+    <string name="cd_queue">Play queue</string>
+    <string name="cd_close">Close queue</string>
+    <string name="cd_progress">Track progress</string>
+    <string name="cd_temperature">Outside temperature. Tap to allow location.</string>
+    <string name="cd_conditions">Current conditions</string>
+
+    <string name="playing_on">♫ Playing on %1$s</string>
+    <string name="player_missing">%1$s is not installed</string>
+    <string name="service_unsupported">%1$s links are not supported</string>
+    <string name="looking_up">Looking that song up…</string>
+    <string name="no_match">No Spotify match for that link</string>
+    <string name="need_spotify_keys">Add Spotify app credentials in settings to play YouTube links</string>
+    <string name="settings_title">Car Dock</string>
+    <string name="spotify_keys_title">Spotify app credentials — lets YouTube links play</string>
+    <string name="client_id_hint">client id</string>
+    <string name="client_secret_hint">client secret</string>
+    <string name="allow_return">Allow return</string>
+    <string name="need_overlay">Turn on “display over other apps” so the dock can take its pane back</string>
+
+    <string name="up_next">Up next · %1$s</string>
+    <string name="queue_title">Play Queue</string>
+</resources>

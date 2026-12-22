@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Overrides for a tall dock pane (>= 600dp high): the landscape split-screen
+  column, 432 x 760dp on the Lenovo TB-X6C6X.
+
+  album_art is also MediaHub's maxArtPx, so raising it raises the decoded
+  bitmap to 420 x 420px (~705KB). Deliberate: the hero cover would otherwise
+  be an upscale of an 84px thumbnail. Spotify's own art is about 300px, so
+  MainActivity draws it fitCenter and accepts a ~1.4x upscale.
+-->
+<resources>
+    <dimen name="dock_padding">12dp</dimen>
+    <dimen name="album_art">280dp</dimen>
+    <dimen name="transport_side">76dp</dimen>
+    <dimen name="transport_main">100dp</dimen>
+    <dimen name="settings_button">40dp</dimen>
+    <dimen name="status_dot">12dp</dimen>
+    <dimen name="card_padding">16dp</dimen>
+    <dimen name="art_corner">18dp</dimen>
+    <dimen name="queue_row">64dp</dimen>
+</resources>
